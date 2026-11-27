@@ -1,0 +1,23 @@
+Types:
+  description: 'Top-level branch for COVESA VSS user-defined data types. Types defined here can be referenced as custom datatypes by signals in the main vehicle signal tree.
+
+    '
+  type: branch
+
+Types.Timestamp:
+  description: A point in time.
+  type: struct
+
+Types.Timestamp.nanoseconds:
+  datatype: int64
+  description: Nanosecond offset within the second.
+  max: 999999999
+  min: 0
+  type: property
+  unit: ns
+
+Types.Timestamp.seconds:
+  datatype: int64
+  description: Unix epoch seconds.
+  type: property
+  unit: unix-time

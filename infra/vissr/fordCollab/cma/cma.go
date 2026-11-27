@@ -1,7 +1,7 @@
 /**
 * (C) 2026 Ford Motor Company
 *
-* All files and artifacts in the repository at https://github.com/covesa/vissr
+* All files and artifacts in the repository at https://github.com/covesa/Connected-Safety-CVED
 * are licensed under the provisions of the license provided by the LICENSE file in this repository.
 *
 **/
@@ -63,23 +63,25 @@ var emergencyData1 = []EmergencyData{
 					{"Vehicle.CurrentLocation.Latitude", "CVED.AutomatedCrashNotification.CrashIncident.Location.Latitude"},
 					{"Vehicle.CurrentLocation.Longitude", "CVED.AutomatedCrashNotification.CrashIncident.Location.Longitude"},
 					{"Vehicle.VehicleIdentification.LicensePlate", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.Registration.PlateNumber"},
-					{"Vehicle.VehicleIdentification.Claim", "CVED.Context.Claim"},
-					{"Vehicle.Occupant.Count", "CVED.Context.OccupantCount"},
+					{"Vehicle.VehicleIdentification.VIN", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.VIN"},
+					{"Vehicle.VehicleIdentification.Token", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.Token"},  //VIN and license plate claim
+					{"Vehicle.NumOfOccupants", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.NumOfOccupants"},
 					{"IncidentDateTime", "CVED.AutomatedCrashNotification.CrashIncident.IncidentDateTime"},  //set by the CMA to the ts of the airbag event
 				 }
 
 // emergencyData2 shall contain the other contextual crash data
-var emergencyData2 = []EmergencyData{
+var emergencyData2 = []EmergencyData{  // the root node Occupant must be updated to OccupantX where X = [1..5], the CVED Occupant node must be set to the same X value
 					{"EmergencyMessageId", "CVED.AutomatedCrashNotification.CrashIncident.IncidentID"},  //must be first member in the array
-					{"Occupant1.Identification.Name", "CVED.AutomatedCrashNotification.CrashIncident.CrashPersonRole.Person.PersonFullName"},
-					{"Vehicle.Cabin.Seat.Row1.DriverSide.Weight", "CVED.Context.Occupant.Weight"},
-					{"Occupant1.Position.SeatPosition.Row", "CVED.Context.Occupant.SeatPosition.Row"},
-					{"Occupant1.Position.SeatPosition.Index", "CVED.Context.Occupant.SeatPosition.Index"},
-					{"Occupant1.Position.SeatLayout.RowTotal", "CVED.Context.Vehicle.SeatLayout.RowTotal"},
-					{"Occupant1.Position.SeatLayout.RowLayout", "CVED.Context.Vehicle.SeatLayout.RowLayout"},
-					{"Vehicle.Speed", "CVED.Context.Vehicle.TimeSeries.Speed"},
-					{"Vehicle.Acceleration.Longitudinal", "CVED.Context.Vehicle.TimeSeries.Acceleration.Longitudinal"},
-					{"Vehicle.AngularVelocity.Roll", "CVED.Context.Vehicle.TimeSeries.AngularVelocity.Roll"},
+					{"Occupant.Identification.LicenseId", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.CrashPersonRole.Person.DriverLicense.DriverLicenseId"},
+					{"Occupant.Identification.Name", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.CrashPersonRole.Person.FullName"},
+					{"Occupant.Position.SeatPosition.Row", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.CrashPersonRole.Person.Seat.Row"}, // first element in seat array
+					{"Occupant.Position.SeatPosition.Index", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.CrashPersonRole.Person.Seat.Index"},  // second element in seat array
+					{"Occupant.Credentials.Token", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.CrashPersonRole.Person.Token"}, //occupant data claim
+//					{"Vehicle.Cabin.Seat.Row1.DriverSide.Weight", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.CrashPersonRole.Person.Seat.Weight"},
+					// TimeSeries data is an array of 3 elements. The CMA implements it as a ring buffer into which the respective captured vehicle data point is stored
+					{"Vehicle.Speed", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.TimeSeries.Speed"},
+					{"Vehicle.Acceleration.Longitudinal", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.TimeSeries.LongitudinalAcceleration"},
+					{"Vehicle.AngularVelocity.Roll", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.TimeSeries.AngularRollVelocity"},
 				 }
 
 // isCmaValue reports whether the CMA sets the value itself instead of reading it from the vehicle server

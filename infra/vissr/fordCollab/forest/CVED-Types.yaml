@@ -1,0 +1,188 @@
+Types:
+  description: CVED type definitions.
+  type: branch
+
+Types.CrashPersonRole:
+  description: Crash Person Role data struct.
+  type: struct
+
+Types.CrashPersonRole.Person:
+  datatype: Types.Person
+  description: Struct containing Person data.
+  type: property
+
+Types.CrashPersonRole.PersonID:
+  datatype: uint32
+  description: 'A sequential identification assigned to each person involved in a crash or other incident. First person has the value 0, second person has the value 1, etc. Format: Numeric.'
+  type: property
+
+Types.CrashPersonRole.PersonRoleCategoryCode:
+  allowed:
+  - CONFIRMED
+  - PRIMARY
+  - FREQUENT
+  - PASSENGER
+  - SUBSCRIBER
+  - OWNER
+  datatype: string
+  description: 'Describes the role of any person involved in the crash or other incident. This field may occur multiple times. Values: CONFIRMED (Confirmed Driver), PRIMARY (Primary Driver), FREQUENT (Frequent Driver), PASSENGER (Passenger), SUBSCRIBER (Telematics Service Subscriber), OWNER (Vehicle Owner). Format: Text.'
+  type: property
+
+Types.CrashPersonRole.RoleofPersonID:
+  datatype: string
+  description: Reference identifier linking this crash person role to the associated Person record (corresponds to the RoleOfPersonReference link in the VEDS XML structure).
+  type: property
+
+Types.DriverLicense:
+  description: Person data struct.
+  type: struct
+
+Types.DriverLicense.DriverLicenseID:
+  datatype: string
+  description: 'Driver License Number. (If applicable) Format: Text.'
+  type: property
+
+Types.DriverLicense.DriverLicenseState:
+  datatype: string
+  description: 'Driver''s License State or Province (If applicable). Format: Text.'
+  type: property
+
+Types.EmergencyContactInformation:
+  description: Emergency Contact Information data struct.
+  type: struct
+
+Types.EmergencyContactInformation.ContactID:
+  datatype: uint32
+  description: 'ID for each emergency contact, 0 to infinity. Format: Numeric.'
+  type: property
+
+Types.EmergencyContactInformation.Emergency ContactAddressFullText:
+  datatype: string
+  description: 'Full Address of Emergency Contact. Format: Text.'
+  type: property
+
+Types.EmergencyContactInformation.EmergencyContactName:
+  datatype: string
+  description: 'Name of Emergency Contact. Format: Text.'
+  type: property
+
+Types.EmergencyContactInformation.EmergencyContactPrimaryDeviceID:
+  datatype: string
+  description: 'Emergency contact primary contact device number identification, i.e., Telephone or pager. Format: NPA-NXX-LINE.'
+  type: property
+
+Types.Occupant:
+  description: Occupant data struct.
+  type: struct
+
+Types.Occupant.CrashPersonRole:
+  datatype: Types.CrashPersonRole
+  description: Struct containing Crash Person Role data.
+  type: property
+
+Types.Occupant.NumOfOccupants:
+  datatype: uint8
+  description: Number of vehicle occupants.
+  type: property
+
+Types.Person:
+  description: Person data struct.
+  type: struct
+
+Types.Person.DateOfBirth:
+  datatype: string
+  description: 'Date of Birth for the Associated Individual expressed as at four-digit year, hyphen, two-digit month, hyphen, two-digit day. Format: yyyy-mm-dd.'
+  type: property
+
+Types.Person.DriverLicense:
+  datatype: Types.DriverLicense
+  description: Struct containing Driver License data.
+  type: property
+
+Types.Person.EmergencyContactInformation:
+  datatype: Types.EmergencyContactInformation
+  description: Struct containing Emergency Contact Information data.
+  type: property
+
+Types.Person.HearingImpairedIndicator:
+  datatype: boolean
+  description: 'Indicates whether the person is hearing impaired. Values: true, false.'
+  type: property
+
+Types.Person.MobilityImpairedIndicator:
+  datatype: boolean
+  description: 'Indicates whether the person is mobility impaired. Values: true, false.'
+  type: property
+
+Types.Person.OtherConditionsText:
+  datatype: string
+  description: 'Other condition information that may be of use to responders. Format: Text.'
+  type: property
+
+Types.Person.PersonFullName:
+  datatype: string
+  description: 'Name of the associated person. Format: Text.'
+  type: property
+
+Types.Person.PrimaryLanguageCategoryCode:
+  datatype: string
+  description: 'Primary Language. Values: English, Spanish, French, German, Russian, Japanese, Chinese, Arabic, Italian, Korean, Portuguese, Vietnamese, (Other - Specified as Open Text). Format: Text.'
+  type: property
+
+Types.Person.Seat:
+  datatype: Types.Seat
+  description: Struct containing Seat data.
+  type: property
+
+Types.Person.Sex:
+  allowed:
+  - M
+  - F
+  datatype: string
+  description: 'Indicates the gender identity of the person. Values: M = Male, F = Female.'
+  type: property
+
+Types.Person.SpeechImpairedIndicator:
+  datatype: boolean
+  description: 'Indicates whether the person is speech impaired. Values: true, false.'
+  type: property
+
+Types.Person.Token:
+  datatype: string
+  description: Credential containing claims for data included in emergency request.
+  type: property
+
+Types.Seat:
+  description: Seat data struct.
+  type: struct
+
+Types.Seat.BeltFastenedIndicator:
+  datatype: boolean
+  description: 'Indicates if this seatbelt is fastened. Values: true, false.'
+  type: property
+
+Types.Seat.BeltMonitoredIndicator:
+  datatype: boolean
+  description: 'Indicates if this seatbelt is being monitored. Values: true, false.'
+  type: property
+
+Types.Seat.Index:
+  datatype: uint8
+  description: The seat index of the row where the occupant is seated
+  type: property
+
+Types.Seat.OccupiedIndicator:
+  datatype: boolean
+  description: 'Indicates if this seat sensor determines seat is occupied. Values: true, false.'
+  type: property
+
+Types.Seat.Row:
+  datatype: uint8
+  description: The row where the occupant is seated
+  type: property
+
+Types.Seat.Weight:
+  datatype: float
+  description: Occupant weight
+  min: 0
+  type: property
