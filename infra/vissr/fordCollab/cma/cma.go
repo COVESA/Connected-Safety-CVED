@@ -65,7 +65,7 @@ var emergencyData1 = []EmergencyData{
 					{"Vehicle.VehicleIdentification.LicensePlate", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.Registration.PlateNumber"},
 					{"Vehicle.VehicleIdentification.VIN", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.VIN"},
 					{"Vehicle.VehicleIdentification.Token", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.Token"},  //VIN and license plate claim
-					{"Vehicle.NumOfOccupants", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.NumOfOccupants"},
+					{"Vehicle.Occupant.Count", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.NumOfOccupants"},
 					{"IncidentDateTime", "CVED.AutomatedCrashNotification.CrashIncident.IncidentDateTime"},  //set by the CMA to the ts of the airbag event
 				 }
 

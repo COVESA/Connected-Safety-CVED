@@ -7,7 +7,7 @@ HIM.Vehicle:
   domain: Vehicle.Car.VehicleData
   version: 6.1.1
   typestree: Vehicle.COVESA.TypeDef+1.0.0
-  local: forest/VehicleSignalSpecificationv6.1.binary
+  local: forest/VehicleSignalSpecificationv6.1.1.binary
 #  public: https://himrepo.oem.com?instance=Vehicle.Car.Data.X.Y.Z
   description: The VSS v6.1 tree plus Safety.IsReleased and Seat.Weight
 
@@ -15,7 +15,7 @@ HIM.Occupant1:
   type: direct
   domain: Vehicle.Occupant.Data
   version: 0.2.0
-  local: forest/OccupantSpecificationv0.2.binary
+  local: forest/OccupantSpecificationv0.2.0.binary
   #public: https://himrepo.oem.com?instance=Vehicle.Car.TypeDefinition.X.Y.Z
   description: Occupant tree representing the driver.
 
@@ -23,7 +23,7 @@ HIM.Occupant2:
   type: direct
   domain: Vehicle.Occupant.Data
   version: 0.2.0
-  local: forest/OccupantSpecificationv0.2.binary
+  local: forest/OccupantSpecificationv0.2.0.binary
 #  public: https://himrepo.oem.com?instance=Vehicle.Car.TypeDefinition.X.Y.Z
   description: Occupant tree representing the driver.
 
@@ -31,7 +31,7 @@ HIM.Occupant3:
   type: direct
   domain: Vehicle.Occupant.Data
   version: 0.2.0
-  local: forest/OccupantSpecificationv0.2.binary
+  local: forest/OccupantSpecificationv0.2.0.binary
 #  public: https://himrepo.oem.com?instance=Vehicle.Car.TypeDefinition.X.Y.Z
   description: Occupant tree representing the driver.
 
@@ -39,7 +39,7 @@ HIM.Occupant4:
   type: direct
   domain: Vehicle.Occupant.Data
   version: 0.2.0
-  local: forest/OccupantSpecificationv0.2.binary
+  local: forest/OccupantSpecificationv0.2.0.binary
 #  public: https://himrepo.oem.com?instance=Vehicle.Car.TypeDefinition.X.Y.Z
   description: Occupant tree representing the driver.
 
@@ -47,7 +47,7 @@ HIM.Occupant5:
   type: direct
   domain: Vehicle.Occupant.Data
   version: 0.2.0
-  local: forest/OccupantSpecificationv0.2.binary
+  local: forest/OccupantSpecificationv0.2.0.binary
 #  public: https://himrepo.oem.com?instance=Vehicle.Car.TypeDefinition.X.Y.Z
   description: Occupant tree representing the driver.
 
@@ -56,7 +56,7 @@ HIM.CVED:
   domain: Vehicle.CVED.Data
   version: 0.2.1
   typestree: EmergencyData.COVESA.CVED.TypeDef+0.2.1
-  local: forest/CVED_Specificationv0.2.binary
+  local: forest/CVED_Specificationv0.2.1.binary
 #  public: https://himrepo.oem.com?instance=Vehicle.Car.TypeDefinition.X.Y.Z
   description: Connected Vehicle Emergency Dataset.
 
