@@ -7999,19 +7999,13 @@ Vehicle.MotionManagement.Suspension.RollTorqueTarget:
   type: actuator
   unit: Nm
 
-Vehicle.NumOfOccupants:
-  datatype: uint8
-  default: 0
-  description: Number of vehicle occupants.
-  type: attribute
-
 Vehicle.Occupant:
   description: Occupant (Driver or Passenger) data.
   type: branch
 
 Vehicle.Occupant.Count:
   datatype: uint8
-  default: 1
+  default: 0
   description: Number of vehicle occupants.
   type: sensor
 
