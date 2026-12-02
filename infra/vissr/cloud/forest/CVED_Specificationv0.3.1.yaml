@@ -387,7 +387,7 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants:
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.NumOfOccupants:
   datatype: uint8
   description: Number of vehicle occupants.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1:
   description: Branch containing occupants data. One instance (Occupant1 - Occupant5) exists per occupant.
@@ -400,7 +400,7 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Claim:
   datatype: string
   description: Verifiable credential for occupant data.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person:
   description: Branch containing Person data.
@@ -409,7 +409,7 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.DateOfBirth:
   datatype: string
   description: 'Date of Birth for the Associated Individual expressed as at four-digit year, hyphen, two-digit month, hyphen, two-digit day. Format: yyyy-mm-dd.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.DriverLicense:
   description: Branch containing Driver License data.
@@ -418,12 +418,12 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.DriverLicense.DriverLicenseID:
   datatype: string
   description: 'Driver License Number. (If applicable) Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.DriverLicense.DriverLicenseState:
   datatype: string
   description: 'Driver''s License State or Province (If applicable). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.EmergencyContactInformation:
   description: Branch containing Emergency Contact Information data.
@@ -432,47 +432,47 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.EmergencyContactInformation.ContactID:
   datatype: uint32
   description: 'ID for each emergency contact, 0 to infinity. Format: Numeric.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactAddressFullText:
   datatype: string
   description: 'Full Address of Emergency Contact. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactName:
   datatype: string
   description: 'Name of Emergency Contact. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactPrimaryDeviceID:
   datatype: string
   description: 'Emergency contact primary contact device number identification, i.e., Telephone or pager. Format: NPA-NXX-LINE.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.HearingImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is hearing impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.MobilityImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is mobility impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.OtherConditionsText:
   datatype: string
   description: 'Other condition information that may be of use to responders. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.PersonFullName:
   datatype: string
   description: 'Name of the associated person. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.PrimaryLanguageCategoryCode:
   datatype: string
   description: 'Primary Language. Values: English, Spanish, French, German, Russian, Japanese, Chinese, Arabic, Italian, Korean, Portuguese, Vietnamese, (Other - Specified as Open Text). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.Seat:
   description: Branch containing data on the seat where the occupant is seated.
@@ -481,33 +481,33 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.Seat.BeltFastenedIndicator:
   datatype: boolean
   description: 'Indicates if this seatbelt is fastened. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.Seat.BeltMonitoredIndicator:
   datatype: boolean
   description: 'Indicates if this seatbelt is being monitored. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.Seat.Index:
   datatype: uint8
   description: The seat index of the row where the occupant is seated.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.Seat.OccupiedIndicator:
   datatype: boolean
   description: 'Indicates if this seat sensor determines seat is occupied. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.Seat.Row:
   datatype: uint8
   description: The row where the occupant is seated.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.Seat.Weight:
   datatype: float
   description: Occupant weight.
   min: 0
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.Sex:
   allowed:
@@ -515,17 +515,17 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRol
   - F
   datatype: string
   description: 'Indicates the gender identity of the person. Values: M = Male, F = Female.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person.SpeechImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is speech impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.PersonID:
   datatype: uint32
   description: 'A sequential identification assigned to each person involved in a crash or other incident. First person has the value 0, second person has the value 1, etc. Format: Numeric.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.PersonRoleCategoryCode:
   allowed:
@@ -537,12 +537,12 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRol
   - OWNER
   datatype: string
   description: 'Describes the role of any person involved in the crash or other incident. This field may occur multiple times. Values: CONFIRMED (Confirmed Driver), PRIMARY (Primary Driver), FREQUENT (Frequent Driver), PASSENGER (Passenger), SUBSCRIBER (Telematics Service Subscriber), OWNER (Vehicle Owner). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.RoleofPersonID:
   datatype: string
   description: Reference identifier linking this crash person role to the associated Person record (corresponds to the RoleOfPersonReference link in the VEDS XML structure).
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2:
   description: Branch containing occupants data. One instance (Occupant1 - Occupant5) exists per occupant.
@@ -555,7 +555,7 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Claim:
   datatype: string
   description: Verifiable credential for occupant data.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person:
   description: Branch containing Person data.
@@ -564,7 +564,7 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.DateOfBirth:
   datatype: string
   description: 'Date of Birth for the Associated Individual expressed as at four-digit year, hyphen, two-digit month, hyphen, two-digit day. Format: yyyy-mm-dd.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.DriverLicense:
   description: Branch containing Driver License data.
@@ -573,12 +573,12 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.DriverLicense.DriverLicenseID:
   datatype: string
   description: 'Driver License Number. (If applicable) Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.DriverLicense.DriverLicenseState:
   datatype: string
   description: 'Driver''s License State or Province (If applicable). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.EmergencyContactInformation:
   description: Branch containing Emergency Contact Information data.
@@ -587,47 +587,47 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.EmergencyContactInformation.ContactID:
   datatype: uint32
   description: 'ID for each emergency contact, 0 to infinity. Format: Numeric.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactAddressFullText:
   datatype: string
   description: 'Full Address of Emergency Contact. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactName:
   datatype: string
   description: 'Name of Emergency Contact. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactPrimaryDeviceID:
   datatype: string
   description: 'Emergency contact primary contact device number identification, i.e., Telephone or pager. Format: NPA-NXX-LINE.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.HearingImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is hearing impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.MobilityImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is mobility impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.OtherConditionsText:
   datatype: string
   description: 'Other condition information that may be of use to responders. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.PersonFullName:
   datatype: string
   description: 'Name of the associated person. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.PrimaryLanguageCategoryCode:
   datatype: string
   description: 'Primary Language. Values: English, Spanish, French, German, Russian, Japanese, Chinese, Arabic, Italian, Korean, Portuguese, Vietnamese, (Other - Specified as Open Text). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.Seat:
   description: Branch containing data on the seat where the occupant is seated.
@@ -636,33 +636,33 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.Seat.BeltFastenedIndicator:
   datatype: boolean
   description: 'Indicates if this seatbelt is fastened. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.Seat.BeltMonitoredIndicator:
   datatype: boolean
   description: 'Indicates if this seatbelt is being monitored. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.Seat.Index:
   datatype: uint8
   description: The seat index of the row where the occupant is seated.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.Seat.OccupiedIndicator:
   datatype: boolean
   description: 'Indicates if this seat sensor determines seat is occupied. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.Seat.Row:
   datatype: uint8
   description: The row where the occupant is seated.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.Seat.Weight:
   datatype: float
   description: Occupant weight.
   min: 0
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.Sex:
   allowed:
@@ -670,17 +670,17 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRol
   - F
   datatype: string
   description: 'Indicates the gender identity of the person. Values: M = Male, F = Female.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person.SpeechImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is speech impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.PersonID:
   datatype: uint32
   description: 'A sequential identification assigned to each person involved in a crash or other incident. First person has the value 0, second person has the value 1, etc. Format: Numeric.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.PersonRoleCategoryCode:
   allowed:
@@ -692,12 +692,12 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRol
   - OWNER
   datatype: string
   description: 'Describes the role of any person involved in the crash or other incident. This field may occur multiple times. Values: CONFIRMED (Confirmed Driver), PRIMARY (Primary Driver), FREQUENT (Frequent Driver), PASSENGER (Passenger), SUBSCRIBER (Telematics Service Subscriber), OWNER (Vehicle Owner). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.RoleofPersonID:
   datatype: string
   description: Reference identifier linking this crash person role to the associated Person record (corresponds to the RoleOfPersonReference link in the VEDS XML structure).
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3:
   description: Branch containing occupants data. One instance (Occupant1 - Occupant5) exists per occupant.
@@ -710,7 +710,7 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Claim:
   datatype: string
   description: Verifiable credential for occupant data.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person:
   description: Branch containing Person data.
@@ -719,7 +719,7 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.DateOfBirth:
   datatype: string
   description: 'Date of Birth for the Associated Individual expressed as at four-digit year, hyphen, two-digit month, hyphen, two-digit day. Format: yyyy-mm-dd.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.DriverLicense:
   description: Branch containing Driver License data.
@@ -728,12 +728,12 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.DriverLicense.DriverLicenseID:
   datatype: string
   description: 'Driver License Number. (If applicable) Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.DriverLicense.DriverLicenseState:
   datatype: string
   description: 'Driver''s License State or Province (If applicable). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.EmergencyContactInformation:
   description: Branch containing Emergency Contact Information data.
@@ -742,47 +742,47 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.EmergencyContactInformation.ContactID:
   datatype: uint32
   description: 'ID for each emergency contact, 0 to infinity. Format: Numeric.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactAddressFullText:
   datatype: string
   description: 'Full Address of Emergency Contact. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactName:
   datatype: string
   description: 'Name of Emergency Contact. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactPrimaryDeviceID:
   datatype: string
   description: 'Emergency contact primary contact device number identification, i.e., Telephone or pager. Format: NPA-NXX-LINE.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.HearingImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is hearing impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.MobilityImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is mobility impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.OtherConditionsText:
   datatype: string
   description: 'Other condition information that may be of use to responders. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.PersonFullName:
   datatype: string
   description: 'Name of the associated person. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.PrimaryLanguageCategoryCode:
   datatype: string
   description: 'Primary Language. Values: English, Spanish, French, German, Russian, Japanese, Chinese, Arabic, Italian, Korean, Portuguese, Vietnamese, (Other - Specified as Open Text). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.Seat:
   description: Branch containing data on the seat where the occupant is seated.
@@ -791,33 +791,33 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.Seat.BeltFastenedIndicator:
   datatype: boolean
   description: 'Indicates if this seatbelt is fastened. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.Seat.BeltMonitoredIndicator:
   datatype: boolean
   description: 'Indicates if this seatbelt is being monitored. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.Seat.Index:
   datatype: uint8
   description: The seat index of the row where the occupant is seated.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.Seat.OccupiedIndicator:
   datatype: boolean
   description: 'Indicates if this seat sensor determines seat is occupied. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.Seat.Row:
   datatype: uint8
   description: The row where the occupant is seated.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.Seat.Weight:
   datatype: float
   description: Occupant weight.
   min: 0
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.Sex:
   allowed:
@@ -825,17 +825,17 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRol
   - F
   datatype: string
   description: 'Indicates the gender identity of the person. Values: M = Male, F = Female.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person.SpeechImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is speech impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.PersonID:
   datatype: uint32
   description: 'A sequential identification assigned to each person involved in a crash or other incident. First person has the value 0, second person has the value 1, etc. Format: Numeric.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.PersonRoleCategoryCode:
   allowed:
@@ -847,12 +847,12 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRol
   - OWNER
   datatype: string
   description: 'Describes the role of any person involved in the crash or other incident. This field may occur multiple times. Values: CONFIRMED (Confirmed Driver), PRIMARY (Primary Driver), FREQUENT (Frequent Driver), PASSENGER (Passenger), SUBSCRIBER (Telematics Service Subscriber), OWNER (Vehicle Owner). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.RoleofPersonID:
   datatype: string
   description: Reference identifier linking this crash person role to the associated Person record (corresponds to the RoleOfPersonReference link in the VEDS XML structure).
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4:
   description: Branch containing occupants data. One instance (Occupant1 - Occupant5) exists per occupant.
@@ -865,7 +865,7 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Claim:
   datatype: string
   description: Verifiable credential for occupant data.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person:
   description: Branch containing Person data.
@@ -874,7 +874,7 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.DateOfBirth:
   datatype: string
   description: 'Date of Birth for the Associated Individual expressed as at four-digit year, hyphen, two-digit month, hyphen, two-digit day. Format: yyyy-mm-dd.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.DriverLicense:
   description: Branch containing Driver License data.
@@ -883,12 +883,12 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.DriverLicense.DriverLicenseID:
   datatype: string
   description: 'Driver License Number. (If applicable) Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.DriverLicense.DriverLicenseState:
   datatype: string
   description: 'Driver''s License State or Province (If applicable). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.EmergencyContactInformation:
   description: Branch containing Emergency Contact Information data.
@@ -897,47 +897,47 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.EmergencyContactInformation.ContactID:
   datatype: uint32
   description: 'ID for each emergency contact, 0 to infinity. Format: Numeric.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactAddressFullText:
   datatype: string
   description: 'Full Address of Emergency Contact. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactName:
   datatype: string
   description: 'Name of Emergency Contact. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactPrimaryDeviceID:
   datatype: string
   description: 'Emergency contact primary contact device number identification, i.e., Telephone or pager. Format: NPA-NXX-LINE.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.HearingImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is hearing impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.MobilityImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is mobility impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.OtherConditionsText:
   datatype: string
   description: 'Other condition information that may be of use to responders. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.PersonFullName:
   datatype: string
   description: 'Name of the associated person. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.PrimaryLanguageCategoryCode:
   datatype: string
   description: 'Primary Language. Values: English, Spanish, French, German, Russian, Japanese, Chinese, Arabic, Italian, Korean, Portuguese, Vietnamese, (Other - Specified as Open Text). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.Seat:
   description: Branch containing data on the seat where the occupant is seated.
@@ -946,33 +946,33 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.Seat.BeltFastenedIndicator:
   datatype: boolean
   description: 'Indicates if this seatbelt is fastened. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.Seat.BeltMonitoredIndicator:
   datatype: boolean
   description: 'Indicates if this seatbelt is being monitored. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.Seat.Index:
   datatype: uint8
   description: The seat index of the row where the occupant is seated.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.Seat.OccupiedIndicator:
   datatype: boolean
   description: 'Indicates if this seat sensor determines seat is occupied. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.Seat.Row:
   datatype: uint8
   description: The row where the occupant is seated.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.Seat.Weight:
   datatype: float
   description: Occupant weight.
   min: 0
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.Sex:
   allowed:
@@ -980,17 +980,17 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRol
   - F
   datatype: string
   description: 'Indicates the gender identity of the person. Values: M = Male, F = Female.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person.SpeechImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is speech impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.PersonID:
   datatype: uint32
   description: 'A sequential identification assigned to each person involved in a crash or other incident. First person has the value 0, second person has the value 1, etc. Format: Numeric.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.PersonRoleCategoryCode:
   allowed:
@@ -1002,12 +1002,12 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRol
   - OWNER
   datatype: string
   description: 'Describes the role of any person involved in the crash or other incident. This field may occur multiple times. Values: CONFIRMED (Confirmed Driver), PRIMARY (Primary Driver), FREQUENT (Frequent Driver), PASSENGER (Passenger), SUBSCRIBER (Telematics Service Subscriber), OWNER (Vehicle Owner). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.RoleofPersonID:
   datatype: string
   description: Reference identifier linking this crash person role to the associated Person record (corresponds to the RoleOfPersonReference link in the VEDS XML structure).
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5:
   description: Branch containing occupants data. One instance (Occupant1 - Occupant5) exists per occupant.
@@ -1020,7 +1020,7 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Claim:
   datatype: string
   description: Verifiable credential for occupant data.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person:
   description: Branch containing Person data.
@@ -1029,7 +1029,7 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.DateOfBirth:
   datatype: string
   description: 'Date of Birth for the Associated Individual expressed as at four-digit year, hyphen, two-digit month, hyphen, two-digit day. Format: yyyy-mm-dd.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.DriverLicense:
   description: Branch containing Driver License data.
@@ -1038,12 +1038,12 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.DriverLicense.DriverLicenseID:
   datatype: string
   description: 'Driver License Number. (If applicable) Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.DriverLicense.DriverLicenseState:
   datatype: string
   description: 'Driver''s License State or Province (If applicable). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.EmergencyContactInformation:
   description: Branch containing Emergency Contact Information data.
@@ -1052,47 +1052,47 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.EmergencyContactInformation.ContactID:
   datatype: uint32
   description: 'ID for each emergency contact, 0 to infinity. Format: Numeric.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactAddressFullText:
   datatype: string
   description: 'Full Address of Emergency Contact. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactName:
   datatype: string
   description: 'Name of Emergency Contact. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.EmergencyContactInformation.EmergencyContactPrimaryDeviceID:
   datatype: string
   description: 'Emergency contact primary contact device number identification, i.e., Telephone or pager. Format: NPA-NXX-LINE.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.HearingImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is hearing impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.MobilityImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is mobility impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.OtherConditionsText:
   datatype: string
   description: 'Other condition information that may be of use to responders. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.PersonFullName:
   datatype: string
   description: 'Name of the associated person. Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.PrimaryLanguageCategoryCode:
   datatype: string
   description: 'Primary Language. Values: English, Spanish, French, German, Russian, Japanese, Chinese, Arabic, Italian, Korean, Portuguese, Vietnamese, (Other - Specified as Open Text). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.Seat:
   description: Branch containing data on the seat where the occupant is seated.
@@ -1101,33 +1101,33 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRol
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.Seat.BeltFastenedIndicator:
   datatype: boolean
   description: 'Indicates if this seatbelt is fastened. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.Seat.BeltMonitoredIndicator:
   datatype: boolean
   description: 'Indicates if this seatbelt is being monitored. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.Seat.Index:
   datatype: uint8
   description: The seat index of the row where the occupant is seated.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.Seat.OccupiedIndicator:
   datatype: boolean
   description: 'Indicates if this seat sensor determines seat is occupied. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.Seat.Row:
   datatype: uint8
   description: The row where the occupant is seated.
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.Seat.Weight:
   datatype: float
   description: Occupant weight.
   min: 0
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.Sex:
   allowed:
@@ -1135,17 +1135,17 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRol
   - F
   datatype: string
   description: 'Indicates the gender identity of the person. Values: M = Male, F = Female.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person.SpeechImpairedIndicator:
   datatype: boolean
   description: 'Indicates whether the person is speech impaired. Values: true, false.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.PersonID:
   datatype: uint32
   description: 'A sequential identification assigned to each person involved in a crash or other incident. First person has the value 0, second person has the value 1, etc. Format: Numeric.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.PersonRoleCategoryCode:
   allowed:
@@ -1157,12 +1157,12 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRol
   - OWNER
   datatype: string
   description: 'Describes the role of any person involved in the crash or other incident. This field may occur multiple times. Values: CONFIRMED (Confirmed Driver), PRIMARY (Primary Driver), FREQUENT (Frequent Driver), PASSENGER (Passenger), SUBSCRIBER (Telematics Service Subscriber), OWNER (Vehicle Owner). Format: Text.'
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.RoleofPersonID:
   datatype: string
   description: Reference identifier linking this crash person role to the associated Person record (corresponds to the RoleOfPersonReference link in the VEDS XML structure).
-  type: ro
+  type: rw
 
 CVED.AutomatedCrashNotification.CrashIncident.SevereInjuryIndicator:
   datatype: boolean
