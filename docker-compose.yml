@@ -14,13 +14,14 @@ services:
       context: ./infra/vissr
       args:
         VISSR_REPO: ${VISSR_REPO:-https://github.com/COVESA/vissr.git}
-        VISSR_REF: ${VISSR_REF:-bd3c356b}
+        VISSR_REF: ${VISSR_REF:-v3.3.0}
     command: ["/app/start-vehicle.sh"]
     environment:
       TRIP: ${TRIP:-ammDemoTrip}
     ports:
       - "127.0.0.1:8888:8888" # VISS HTTP
       - "127.0.0.1:8080:8080" # VISS WebSocket
+      - "8090:8090" # Occupant Manager HTTP, all interfaces so that the License Id Reader tablet can reach it
 
   crash-agent:
     <<: *vissr
