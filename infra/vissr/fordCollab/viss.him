@@ -5,11 +5,11 @@ HIM:
 HIM.Vehicle:
   type: direct
   domain: Vehicle.Car.VehicleData
-  version: 6.1.1
+  version: 6.1.2
   typestree: Vehicle.COVESA.TypeDef+1.0.0
-  local: forest/VehicleSignalSpecificationv6.1.1.binary
+  local: forest/VehicleSignalSpecificationv6.1.2.binary
 #  public: https://himrepo.oem.com?instance=Vehicle.Car.Data.X.Y.Z
-  description: The VSS v6.1 tree plus Safety.IsReleased and Seat.Weight
+  description: The VSS v6.1 tree plus Safety.IsReleased, Seat.Weight and VehicleIdentification.Claim
 
 HIM.Occupant1:
   type: direct
