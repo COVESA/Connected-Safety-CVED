@@ -4,25 +4,29 @@
 * All files and artifacts in the repository at https://github.com/covesa/Connected-Safety-CVED
 * are licensed under the provisions of the license provided by the LICENSE file in this repository.
 *
+* The Crash Monitor Agent (CMA) subscribes to the airbag on the vehicle server. While it waits it reads the
+* data it needs for the emergency messages, and when the airbag is released it sends two messages to the cloud
+* server: a critical one and one with context data. The data point mapping is found in cvedmap.go.
 **/
 
 package main
 
 import (
+	"bytes"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
+	"errors"
 	"flag"
+	"fmt"
 	"io"
-	"bytes"
+	"math/rand"
 	"net/http"
 	"net/url"
 	"os"
 	"strconv"
 	"strings"
-	"math/rand"
 	"time"
-	"maps"
 
 	"github.com/akamensky/argparse"
 	"github.com/covesa/vissr/utils"
@@ -32,7 +36,7 @@ import (
 var clientCert tls.Certificate
 var caCertPool x509.CertPool
 
-var CLOUD_URL = cloudUrl()  // the vehicle server emulates a cloud server unless CMA_CLOUD_URL is set, e.g. to the docker/cloud server
+var CLOUD_URL = cloudUrl() // the vehicle server emulates a cloud server unless CMA_CLOUD_URL is set, e.g. to the docker/cloud server
 
 func cloudUrl() string {
 	if url := os.Getenv("CMA_CLOUD_URL"); url != "" {
@@ -40,86 +44,24 @@ func cloudUrl() string {
 	}
 	return "http://0.0.0.0:8888"
 }
-// Websocket session init data, ADDR must onl be defined once
+
+// Websocket session init data, ADDR must only be defined once
 var PORTNUM = "8080"
 var ADDR = flag.String("addr", "localhost:"+PORTNUM, "http service address")
-var EmergencyMessageId string
-var terminateCMA bool
 
-var vehicleChan chan map[string]interface{}
-var cloudChan chan map[string]interface{}
+// pollInterval is how often the vehicle data is read, a time series gets one value per read
+var pollInterval = 500 * time.Millisecond
 
-var emergencyRequest1Map map[string]interface{}
-var emergencyRequest2Map map[string]interface{}
+const cloudAttempts = 3
 
-type EmergencyData struct{
-	Vehicle string
-	Cloud string
-}
-
-// emergencyData1 shall contain the most critical crash data
-var emergencyData1 = []EmergencyData{
-					{"EmergencyMessageId", "CVED.AutomatedCrashNotification.CrashIncident.IncidentID"},  //must be first member in the array
-					{"Vehicle.CurrentLocation.Latitude", "CVED.AutomatedCrashNotification.CrashIncident.Location.Latitude"},
-					{"Vehicle.CurrentLocation.Longitude", "CVED.AutomatedCrashNotification.CrashIncident.Location.Longitude"},
-					{"Vehicle.VehicleIdentification.LicensePlate", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.Registration.PlateNumber"},
-					{"Vehicle.VehicleIdentification.VIN", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.VIN"},
-					{"Vehicle.VehicleIdentification.Token", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.Token"},  //VIN and license plate claim
-					{"Vehicle.Occupant.Count", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.NumOfOccupants"},
-					{"IncidentDateTime", "CVED.AutomatedCrashNotification.CrashIncident.IncidentDateTime"},  //set by the CMA to the ts of the airbag event
-				 }
-
-// emergencyData2 shall contain the other contextual crash data
-var emergencyData2 = []EmergencyData{  // the root node Occupant must be updated to OccupantX where X = [1..5], the CVED Occupant node must be set to the same X value
-					{"EmergencyMessageId", "CVED.AutomatedCrashNotification.CrashIncident.IncidentID"},  //must be first member in the array
-					{"Occupant.Identification.LicenseId", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.CrashPersonRole.Person.DriverLicense.DriverLicenseId"},
-					{"Occupant.Identification.Name", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.CrashPersonRole.Person.FullName"},
-					{"Occupant.Position.SeatPosition.Row", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.CrashPersonRole.Person.Seat.Row"}, // first element in seat array
-					{"Occupant.Position.SeatPosition.Index", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.CrashPersonRole.Person.Seat.Index"},  // second element in seat array
-					{"Occupant.Credentials.Token", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.CrashPersonRole.Person.Token"}, //occupant data claim
-//					{"Vehicle.Cabin.Seat.Row1.DriverSide.Weight", "CVED.AutomatedCrashNotification.CrashIncident.Occupant.CrashPersonRole.Person.Seat.Weight"},
-					// TimeSeries data is an array of 3 elements. The CMA implements it as a ring buffer into which the respective captured vehicle data point is stored
-					{"Vehicle.Speed", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.TimeSeries.Speed"},
-					{"Vehicle.Acceleration.Longitudinal", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.TimeSeries.LongitudinalAcceleration"},
-					{"Vehicle.AngularVelocity.Roll", "CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.TimeSeries.AngularRollVelocity"},
-				 }
-
-// isCmaValue reports whether the CMA sets the value itself instead of reading it from the vehicle server
-func isCmaValue(path string) bool {
-	return path == "EmergencyMessageId" || path == "IncidentDateTime"
-}
-
-// setRequestValue sets the value of a data point in an emergency request
-func setRequestValue(emergencyRequestMap map[string]interface{}, path string, value interface{}) {
-	items, _ := emergencyRequestMap["data"].([]interface{})
-	for _, item := range items {
-		if m, ok := item.(map[string]interface{}); ok && m["path"] == path {
-			m["value"] = value
-		}
-	}
-}
-
-func pathToUrl(path string) string {
-	var url string = strings.Replace(path, ".", "/", -1)
-	return "/" + url
-}
+// retryDelay is the time between attempts to send a message to the cloud server
+var retryDelay = time.Second
 
 func getNonce() string {
 	return strconv.FormatUint(uint64(rand.Uint32()), 10)
 }
 
-func createEmergencyRequest(emergencyData []EmergencyData) map[string]interface{} {
-	emergencyReq := `{"action": "set", "data":[{"path": "EmergencyMessageId", "value": "` + EmergencyMessageId + `"}, {`
-	for i := 1; i < len(emergencyData); i++ {
-		emergencyReq += `"path": "` + emergencyData[i].Vehicle + `", "value": ""}, {`
-	}
-	emergencyReq = emergencyReq[:len(emergencyReq)-3] + "]}"
-	var reqMap map[string]interface{}
-	utils.MapRequest(emergencyReq, &reqMap)
-	return reqMap
-}
-
-func initWebSocket() *websocket.Conn {  // connects to the vehicle server
+func dialWebSocket() (*websocket.Conn, error) { // connects to the vehicle server
 	scheme := "ws"
 	if secConfig.TransportSec == "yes" {
 		scheme = "wss"
@@ -130,259 +72,240 @@ func initWebSocket() *websocket.Conn {  // connects to the vehicle server
 		}
 	}
 	dataSessionUrl := url.URL{Scheme: scheme, Host: *ADDR, Path: ""}
-	subProtocol := make([]string, 1)
-	subProtocol[0] = "VISSv2"
 	dialer := websocket.Dialer{
 		HandshakeTimeout: time.Second,
 		ReadBufferSize:   1024,
 		WriteBufferSize:  1024,
-		Subprotocols:     subProtocol,
+		Subprotocols:     []string{"VISSv2"},
 	}
 	conn, _, err := dialer.Dial(dataSessionUrl.String(), nil)
-	if err != nil {
-		utils.Error.Printf("Data session dial error:%s\n", err)
-		os.Exit(1)
-	}
-	return conn
+	return conn, err
 }
 
-func getWsResponse(conn *websocket.Conn, request []byte) string {
-	err := conn.WriteMessage(websocket.BinaryMessage, request)
-	if err != nil {
-		utils.Error.Printf("Request error:%s\n", err)
-		return ""
+func getWsResponse(conn *websocket.Conn, request []byte) (string, error) {
+	if err := conn.WriteMessage(websocket.BinaryMessage, request); err != nil {
+		return "", fmt.Errorf("request error: %w", err)
 	}
 	_, msg, err := conn.ReadMessage()
 	if err != nil {
-		utils.Error.Printf("Response error: %s\n", err)
-		return ""
+		return "", fmt.Errorf("response error: %w", err)
 	}
-	return string(msg)
+	return string(msg), nil
 }
 
-func performWsRequest(command string, conn *websocket.Conn) (map[string]interface{}, chan map[string]interface{}) {  // supports get/set/subscribe/unsubscribe
-	var subChan chan map[string]interface{}
-	response := getWsResponse(conn, []byte(command))
-	if strings.Contains(command, `"subscribe"`) && !strings.Contains(response, `"error"`){
-		subChan = make(chan map[string]interface{}, 1)
-		go subscribeSession(conn, subChan)
-	}
-	var respMap map[string]interface{}
-	utils.MapRequest(response, &respMap)
-	return respMap, subChan
-}
-
+// subscribeSession forwards the events of a subscription. The channel is closed when the connection is lost.
 func subscribeSession(conn *websocket.Conn, eventChan chan map[string]interface{}) {
-	var eventMap map[string]interface{}
+	defer close(eventChan)
 	for {
 		_, event, err := conn.ReadMessage()
 		if err != nil {
-//			utils.Error.Printf("Event error: %s\n", err)
 			return
 		}
+		var eventMap map[string]interface{}
 		utils.MapRequest(string(event), &eventMap)
 		eventChan <- eventMap
-		eventMap = nil
 	}
 }
 
-func getCvedPath(path string) string {
-	for i := 0; i < len(emergencyData1); i++ {
-		if emergencyData1[i].Vehicle == path {
-			return emergencyData1[i].Cloud
-		}
-	}
-	for i := 0; i < len(emergencyData2); i++ {
-		if emergencyData2[i].Vehicle == path {
-			return emergencyData2[i].Cloud
-		}
-	}
-//	utils.Error.Printf("%s not found in emergencyPaths", path)
-	return ""
-}
-
-func mapToCVED(reqMap map[string]interface{}) map[string]interface{} {
-//utils.Info.Printf("mapToCVED:reqMap=%s", reqMap)
-	cvedMap := maps.Clone(reqMap)
-	dataMap, ok := cvedMap["data"]
-	if !ok {
-		utils.Error.Printf("Emergency dataset map corrupt")
-		return nil
-	}
-	items, _ := dataMap.([]interface{})
-	for _, item := range items {
-	    m, ok := item.(map[string]interface{})
-	    if !ok {
-	        continue
-	    }
-            if path, ok := m["path"].(string); ok {
-            	cvedPath := getCvedPath(path)
-            	if len(cvedPath) == 0 {
-	            	m["path"] = path
-            	} else {
-            		m["path"] = cvedPath
-            	}
-            }
-	}
-	return cvedMap
-}
-
-func issueCloudRequest(reqMap map[string]interface{}) string {
-	cvedMap := mapToCVED(reqMap)
-	var err error
-	var req *http.Request
-	url := CLOUD_URL
-	if cvedMap["path"] != nil {
-		url += "/" + cvedMap["path"].(string)
-	}
-	if cvedMap["action"] == "set" {
-		var body string
-		if cvedMap["path"] != nil {
-			body = `{"value":"` + cvedMap["value"].(string) + `"}`
-		} else {
-			dataMapStr, _ := json.Marshal(cvedMap["data"])
-			body = `{"data":` + string(dataMapStr) + `}`
-		}
-		utils.Info.Printf("HTTP Request: POST: %s %s\n", url, body)
-		req, err = http.NewRequest("POST", url, bytes.NewBuffer([]byte(body)))
-	} else {
-		if cvedMap["filter"] != nil {
-			filter, err2 := json.Marshal(cvedMap["filter"])
-			if err2 != nil {
-				utils.Error.Printf("Filter syntax error: %s\n", err2)
-				return `{"error": {"description": "Internal error"}}`
-			}
-			url += `?filter=`+ string(filter)
-		}
-		utils.Info.Printf("HTTP Request: GET: %s\n", url)
-		req, err = http.NewRequest("GET", url, nil)
-	}
+// subscribeToAirbag subscribes to a release of the airbag. The returned channel delivers the events.
+func subscribeToAirbag(conn *websocket.Conn) (chan map[string]interface{}, error) {
+	request := `{"action":"subscribe","path":"Vehicle.Safety.Airbag.IsReleased","filter":{"variant":"change","parameter":{"logic-op":"gt", "diff":"0"}},"requestId":"233"}`
+	response, err := getWsResponse(conn, []byte(request))
 	if err != nil {
-		utils.Error.Printf("HTTP request init error: %s\n", err)
-		return `{"error": {"description": "Internal error"}}`
+		return nil, err
 	}
-
-	req.Header.Add("Content-Type", "application/json")
-	client := &http.Client{}
-	var resp *http.Response
-	resp, err = client.Do(req)
-	if err != nil {
-		utils.Error.Printf("HTTP request call error: %s\n", err)
-		return `{"error": {"description": "HTTP request error"}}`
+	var respMap map[string]interface{}
+	utils.MapRequest(response, &respMap)
+	if respMap == nil || respMap["error"] != nil {
+		return nil, fmt.Errorf("subscription failed: %s", response)
 	}
-	defer resp.Body.Close()
-
-	var bdy []byte
-	bdy, err = io.ReadAll(resp.Body)
-	if err != nil {
-		utils.Error.Printf("HTTP response decode error: %s\n", err)
-		return `{"error": {"description": "HTTP response error"}}`
-	}
-	utils.Info.Printf("Response: %s, %s\n", resp.Status, string(bdy))
-	return string(bdy)
+	eventChan := make(chan map[string]interface{}, 1)
+	go subscribeSession(conn, eventChan)
+	return eventChan, nil
 }
 
-func initVehicleClient(vehicleChan chan map[string]interface{}) {
-	conn := initWebSocket()
-	isReleasedRequest := `{"action":"subscribe","path":"Vehicle.Safety.Airbag.IsReleased","filter":{"variant":"change","parameter":{"logic-op":"gt", "diff":"0"}},"requestId":"233"}`
-//	isReleasedRequest := `{"action":"subscribe","path":"Vehicle.Safety.Airbag.IsReleased","filter":{"variant":"timebased","parameter":{"period":"500"}},"requestId":"233"}`
-	respMap, isReleasedChan := performWsRequest(isReleasedRequest, conn)
-	if respMap["error"] != nil {
-		utils.Error.Printf("IsReleased subscription failed")
-		return
-	}
-	updateCounter := -1
-	for {
-		select {
-			case eventMap := <- isReleasedChan:
-				dataMap := eventMap["data"].(map[string]interface{})
-				dpMap := dataMap["dp"].(map[string]interface{})
-				if dpMap["value"] == "true" {
-					setRequestValue(emergencyRequest1Map, "IncidentDateTime", dpMap["ts"])  // when the vehicle server got the airbag release
-					time.Sleep(100 * time.Millisecond)
-					utils.Info.Printf("The emergency data set is sent to the cloud server")
-					issueCloudRequest(emergencyRequest1Map)
-					issueCloudRequest(emergencyRequest2Map)
-					terminateCMA = true
-				}
-			default:
-				time.Sleep(100 * time.Millisecond)
-				updateCounter++
-				if updateCounter%10 == 0 {
-					updateCounter = 0
-					updateEmergencyRequest(emergencyRequest1Map)
-					updateEmergencyRequest(emergencyRequest2Map)
-				}
-		}
-	}
+// dataPoint is the value and time stamp of a get response, Found is false if the response has no data point.
+type dataPoint struct {
+	Value string
+	Ts    string
+	Found bool
 }
 
-func updateEmergencyRequest(emergencyRequestMap map[string]interface{}) {
-	conn := initWebSocket()
-	defer conn.Close()
-	dataMap, ok := emergencyRequestMap["data"]
-	if !ok {
-	    return
-	}
-	items, ok := dataMap.([]interface{})
-	if !ok {
-	    if mapItems, ok := dataMap.([]map[string]interface{}); ok {
-	        for _, m := range mapItems {
-	            if path, ok := m["path"].(string); ok {
-	            	if !isCmaValue(path) {
-	                respMap, err := createAndIssueRequest(path, conn)
-		                if value, ok := responseValue(respMap); err == nil && ok {
-		                    m["value"] = value
-		                }
-	            	}
-	            }
-	        }
-	        return
-	    }
-	    return
-	}
-	for _, item := range items {
-	    m, ok := item.(map[string]interface{})
-	    if !ok {
-	        continue
-	    }
-	    path, ok := m["path"].(string)
-	    if !ok || isCmaValue(path) {
-	        continue
-	    }
-	    respMap, err := createAndIssueRequest(path, conn)
-	    if err != nil || respMap["error"] != nil {
-		utils.Error.Printf("updateEmergencyRequest error")
-	        continue
-	    }
-	    value, ok := responseValue(respMap)
-	    if !ok {  // e.g. no data yet while the vehicle feeder starts, read it again in the next update
-	        continue
-	    }
-	    m["value"] = value
-	}
-}
-
-// responseValue returns the value of a get response, ok is false if the response has no data point
-func responseValue(respMap map[string]interface{}) (interface{}, bool) {
+// dpFromMap returns the data point of a get response, or of a subscription event: {"data": {"dp": {...}}}
+func dpFromMap(respMap map[string]interface{}) dataPoint {
 	dataMap, ok := respMap["data"].(map[string]interface{})
 	if !ok {
-		return nil, false
+		return dataPoint{}
 	}
 	dpMap, ok := dataMap["dp"].(map[string]interface{})
 	if !ok {
-		return nil, false
+		return dataPoint{}
 	}
-	return dpMap["value"], true
+	value, ok := dpMap["value"].(string)
+	if !ok || strings.HasPrefix(value, utils.InlineErrorPrefix) { // e.g. no data written yet to the state storage
+		return dataPoint{}
+	}
+	ts, _ := dpMap["ts"].(string)
+	return dataPoint{Value: value, Ts: ts, Found: true}
 }
 
-func createAndIssueRequest(path string, conn *websocket.Conn) (map[string]interface{}, chan map[string]interface{}){
-	req := `{"action": "get", "path": "` + path + `", "requestId": "123"}`
-	return performWsRequest(req, conn)
+// vehicleReader reads a data point from the vehicle server. An error means that the connection to it is lost.
+type vehicleReader func(path string) (dataPoint, error)
+
+func wsReader(conn *websocket.Conn) vehicleReader {
+	return func(path string) (dataPoint, error) {
+		response, err := getWsResponse(conn, []byte(`{"action": "get", "path": "`+path+`", "requestId": "123"}`))
+		if err != nil {
+			return dataPoint{}, err
+		}
+		var respMap map[string]interface{}
+		utils.MapRequest(response, &respMap)
+		if respMap == nil || respMap["error"] != nil {
+			return dataPoint{}, nil // e.g. no data yet while the vehicle feeder starts, it is read again in the next poll
+		}
+		return dpFromMap(respMap), nil
+	}
 }
 
-func initCloudClient(cloudChan chan map[string]interface{}) {
-// not needed?
+// poll reads the data that the emergency messages need from the vehicle server into the snapshot. The number of
+// occupants is read first, as it decides which occupant data points that are read.
+func (s *snapshot) poll(read vehicleReader) error {
+	count, err := read(occupantCountPath)
+	if err != nil {
+		return err
+	}
+	if count.Found {
+		s.values[occupantCountPath] = count.Value
+	}
+	valuePaths, seriesPaths := readPaths(s.occupants())
+	for _, path := range valuePaths {
+		if path == occupantCountPath {
+			continue
+		}
+		dp, err := read(path)
+		if err != nil {
+			return err
+		}
+		if dp.Found {
+			s.values[path] = dp.Value
+		}
+	}
+	for _, path := range seriesPaths {
+		dp, err := read(path)
+		if err != nil {
+			return err
+		}
+		if dp.Found {
+			s.series[path].add(dp.Value, dp.Ts)
+		}
+	}
+	return nil
+}
+
+func postJSON(requestUrl string, body []byte) (int, []byte, error) {
+	req, err := http.NewRequest("POST", requestUrl, bytes.NewBuffer(body))
+	if err != nil {
+		return 0, nil, err
+	}
+	req.Header.Add("Content-Type", "application/json")
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return 0, nil, err
+	}
+	defer resp.Body.Close()
+	respBody, err := io.ReadAll(resp.Body)
+	return resp.StatusCode, respBody, err
+}
+
+// sendToCloud sets the data points of a message on the cloud server, with a few retries.
+func sendToCloud(items []dataItem) error {
+	body, err := json.Marshal(map[string]interface{}{"data": items})
+	if err != nil {
+		return err
+	}
+	var lastErr error
+	for attempt := 1; attempt <= cloudAttempts; attempt++ {
+		utils.Info.Printf("HTTP Request: POST: %s %s\n", CLOUD_URL, body)
+		status, respBody, err := postJSON(CLOUD_URL, body)
+		switch {
+		case err != nil:
+			lastErr = err
+		case status < 200 || status > 299 || bytes.Contains(respBody, []byte(`"error"`)):
+			lastErr = fmt.Errorf("cloud server responded %d: %s", status, respBody)
+		default:
+			utils.Info.Printf("Response: %d, %s\n", status, respBody)
+			return nil
+		}
+		utils.Error.Printf("Attempt %d of %d to send to the cloud server failed: %s", attempt, cloudAttempts, lastErr)
+		if attempt < cloudAttempts {
+			time.Sleep(retryDelay)
+		}
+	}
+	return lastErr
+}
+
+// reportCrash sends the critical message and then the context message.
+func (s *snapshot) reportCrash(messageId string, incidentTime string) error {
+	critical := s.criticalMessage(messageId, incidentTime)
+	context := s.contextMessage(messageId)
+	utils.Info.Printf("The emergency data set is sent to the cloud server")
+	err1 := sendToCloud(critical)
+	err2 := sendToCloud(context) // sent also if the first message failed
+	return errors.Join(err1, err2)
+}
+
+// run monitors the vehicle until the airbag is released and the crash is reported. It returns an error if the
+// vehicle server cannot be used or the report to the cloud server failed.
+func run(messageId string) error {
+	eventConn, err := dialWebSocket()
+	if err != nil {
+		return fmt.Errorf("data session dial error: %w", err)
+	}
+	defer eventConn.Close()
+	events, err := subscribeToAirbag(eventConn)
+	if err != nil {
+		return err
+	}
+	snap := newSnapshot()
+	var pollConn *websocket.Conn
+	defer func() {
+		if pollConn != nil {
+			pollConn.Close()
+		}
+	}()
+	pollOnce := func() {
+		if pollConn == nil {
+			if pollConn, err = dialWebSocket(); err != nil {
+				utils.Error.Printf("Data session dial error: %s", err)
+				pollConn = nil
+				return
+			}
+		}
+		if err := snap.poll(wsReader(pollConn)); err != nil {
+			utils.Error.Printf("Reading vehicle data failed: %s", err)
+			pollConn.Close()
+			pollConn = nil
+		}
+	}
+	ticker := time.NewTicker(pollInterval)
+	defer ticker.Stop()
+	for {
+		select {
+		case event, open := <-events:
+			if !open {
+				return errors.New("the airbag subscription was lost")
+			}
+			airbag := dpFromMap(event)
+			if airbag.Found && airbag.Value == "true" {
+				time.Sleep(100 * time.Millisecond) // the data written together with the airbag release shall be readable
+				pollOnce()
+				return snap.reportCrash(messageId, airbag.Ts) // the time stamp of the airbag event on the vehicle server
+			}
+		case <-ticker.C:
+			pollOnce()
+		}
+	}
 }
 
 func main() {
@@ -399,12 +322,12 @@ func main() {
 	// Parse input
 	err := parser.Parse(os.Args)
 	if err != nil {
-		utils.Error.Print(parser.Usage(err))
+		fmt.Print(parser.Usage(err))
 		//exits due to required info not provided by user
 		os.Exit(1)
 	}
 
-	utils.InitLog("cma-log.txt", "./logs", *logFile, *logLevel)  //used in utils functions...
+	utils.InitLog("cma-log.txt", "./logs", *logFile, *logLevel) //used in utils functions...
 
 	readTransportSecConfig()
 	utils.Info.Printf("secConfig.TransportSec=%s", secConfig.TransportSec)
@@ -412,25 +335,12 @@ func main() {
 		caCertPool = *prepareTransportSecConfig()
 	}
 
-	terminateCMA = false
-	EmergencyMessageId = getNonce()
-	emergencyRequest1Map = createEmergencyRequest(emergencyData1)
-	emergencyRequest2Map = createEmergencyRequest(emergencyData2)
+	time.Sleep(1 * time.Second) //give the server some time to startup...
 
-	vehicleChan = make(chan map[string]interface{}, 1)
-	cloudChan = make(chan map[string]interface{}, 1)
-
-	time.Sleep(1 * time.Second)  //give the server some time to startup...
-
-	go initVehicleClient(vehicleChan)
-
-	go initCloudClient(cloudChan)
-
-	for {
-		if terminateCMA {
-			utils.Info.Printf("Crash Monitor Agent successfully reported to cloud, so now it terminates")
-			os.Exit(0)
-		}
+	if err := run(getNonce()); err != nil {
+		utils.Error.Printf("Crash Monitor Agent failed: %s", err)
+		os.Exit(1)
 	}
-
+	utils.Info.Printf("Crash Monitor Agent successfully reported to cloud, so now it terminates")
+	os.Exit(0)
 }
