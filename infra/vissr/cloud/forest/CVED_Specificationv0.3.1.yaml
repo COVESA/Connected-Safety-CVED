@@ -134,6 +134,36 @@ CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.RolloverQu
   min: 0
   type: rw
 
+CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.TimeSeries:
+  description: Time series vehicle data
+  type: branch
+
+CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.TimeSeries.Acceleration:
+  description: Spatial acceleration. Axis definitions according to ISO 8855.
+  type: branch
+
+CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.TimeSeries.Acceleration.Longitudinal:
+  datatype: float[]
+  description: Vehicle acceleration in X (longitudinal acceleration) time series.
+  type: rw
+  unit: m/s^2
+
+CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.TimeSeries.AngularVelocity:
+  description: Spatial rotation. Axis definitions according to ISO 8855.
+  type: branch
+
+CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.TimeSeries.AngularVelocity.Roll:
+  datatype: float[]
+  description: Vehicle rotation rate along X (longitudinal) time series.
+  type: rw
+  unit: degrees/s
+
+CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.CrashPulse.TimeSeries.Speed:
+  datatype: float[]
+  description: Vehicle speed time series.
+  type: rw
+  unit: km/h
+
 CVED.AutomatedCrashNotification.CrashIncident.CrashVehicle.DOTNumber:
   datatype: uint32
   description: 'USDOT assigned vehicle number (if commercial); USDOT value could be used for other purposes, i.e., LoJack, OnStar, etc. Format: seven digits (NNNNNNN).'
@@ -367,6 +397,11 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRol
   description: Branch containing Crash Person Role data.
   type: branch
 
+CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Claim:
+  datatype: string
+  description: Verifiable credential for occupant data.
+  type: ro
+
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant1.CrashPersonRole.Person:
   description: Branch containing Person data.
   type: branch
@@ -516,6 +551,11 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2:
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole:
   description: Branch containing Crash Person Role data.
   type: branch
+
+CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Claim:
+  datatype: string
+  description: Verifiable credential for occupant data.
+  type: ro
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant2.CrashPersonRole.Person:
   description: Branch containing Person data.
@@ -667,6 +707,11 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRol
   description: Branch containing Crash Person Role data.
   type: branch
 
+CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Claim:
+  datatype: string
+  description: Verifiable credential for occupant data.
+  type: ro
+
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant3.CrashPersonRole.Person:
   description: Branch containing Person data.
   type: branch
@@ -817,6 +862,11 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRol
   description: Branch containing Crash Person Role data.
   type: branch
 
+CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Claim:
+  datatype: string
+  description: Verifiable credential for occupant data.
+  type: ro
+
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant4.CrashPersonRole.Person:
   description: Branch containing Person data.
   type: branch
@@ -966,6 +1016,11 @@ CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5:
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole:
   description: Branch containing Crash Person Role data.
   type: branch
+
+CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Claim:
+  datatype: string
+  description: Verifiable credential for occupant data.
+  type: ro
 
 CVED.AutomatedCrashNotification.CrashIncident.Occupants.Occupant5.CrashPersonRole.Person:
   description: Branch containing Person data.
@@ -1218,7 +1273,7 @@ CVED.Identifier.Domain:
   datatype: string
   default: Emergency.Vehicle.COVESA.CVED.Data
   description: CVED domain attribute.
-  type: attribute
+  type: ro
 
 CVED.Identifier.Version:
   description: CVED version.
@@ -1228,16 +1283,16 @@ CVED.Identifier.Version.Major:
   datatype: uint32
   default: 0
   description: Major version.
-  type: attribute
+  type: ro
 
 CVED.Identifier.Version.Minor:
   datatype: uint32
   default: 3
   description: Minor version.
-  type: attribute
+  type: ro
 
 CVED.Identifier.Version.Patch:
   datatype: uint32
-  default: 0
+  default: 1
   description: Patch version.
-  type: attribute
+  type: ro
