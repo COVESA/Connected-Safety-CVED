@@ -1,0 +1,110 @@
+Occupant:
+  description: Occupant data.
+  type: branch
+
+Occupant.Credentials:
+  description: Occupant credentials.
+  type: branch
+
+Occupant.Credentials.Token:
+  datatype: string
+  description: A JWT formatted token (defined by RFC 7519) with the occupant ID as the sub claim.
+  type: ro
+
+Occupant.Identification:
+  description: Occupant identification data.
+  type: branch
+
+Occupant.Identification.DoB:
+  datatype: string
+  default: '0899-01-01'
+  description: Occupant date of birth. Formatted according to ISO6801 calendar date (YYYY-MM-DD).
+  type: ro
+
+Occupant.Identification.Language:
+  datatype: string
+  default: dan
+  description: Primary language that the occupant speaks. Formatted according to ISO 639-1 (two letters), ISO 639-2 or ISO 639-3 (three letters).
+  type: ro
+
+Occupant.Identification.LicenseId:
+  datatype: string
+  default: Gorm, The Old
+  description: Driver license identification.
+  type: ro
+
+Occupant.Identification.Name:
+  datatype: string
+  default: Gorm, The Old
+  description: Full name if available. First name or nick name may be an alternative.
+  type: ro
+
+Occupant.Identifier:
+  description: Occupant tree identification data.
+  type: branch
+
+Occupant.Identifier.Domain:
+  datatype: string
+  default: Occupant.COVESA.Data
+  description: Tree domain.
+  type: attribute
+
+Occupant.Identifier.Version:
+  description: Occupant tree version data.
+  type: branch
+
+Occupant.Identifier.Version.Major:
+  datatype: uint32
+  default: 0
+  description: Major version.
+  type: ro
+
+Occupant.Identifier.Version.Minor:
+  datatype: uint32
+  default: 2
+  description: Minor version.
+  type: ro
+
+Occupant.Identifier.Version.Patch:
+  datatype: uint32
+  default: 0
+  description: Patch version.
+  type: ro
+
+Occupant.Position:
+  description: Occupant location in vehicle.
+  type: branch
+
+Occupant.Position.SeatLayout:
+  description: Data that describes the seat layout of the vehicle.
+  type: branch
+
+Occupant.Position.SeatLayout.RowLayout:
+  datatype: uint8[]
+  default:
+  - 2
+  - 3
+  description: The total number of seats for each seat row in the vehicle. The first array element refers to the front row, the last to the rear-most row.
+  type: ro
+
+Occupant.Position.SeatLayout.RowTotal:
+  datatype: uint8
+  default: 2
+  description: The total number of seat rows in the vehicle. Starts at 1 for the front row and increases for each row towards the rear.
+  type: ro
+
+Occupant.Position.SeatPosition:
+  description: Data specifying the seat used by the occupant.
+  type: branch
+
+Occupant.Position.SeatPosition.Index:
+  datatype: uint8
+  default: 1
+  description: The seat index number. Starts at 1 for the leftmost seat and increases for each seat towards the right.
+  type: ro
+
+Occupant.Position.SeatPosition.Row:
+  datatype: uint8
+  default: 1
+  description: The vehicle seat row number.
+  type: ro

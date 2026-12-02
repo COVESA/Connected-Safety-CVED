@@ -1,17 +1,17 @@
 HIM:
-type: branch
-description: Defines the set of trees that are managed as one virtual domain by the cloud server.
+  type: branch
+  description: Defines the set of trees that are managed as one virtual domain by the cloud server.
 
 HIM.CVED:
-type: direct
-domain: Vehicle.CVED.Data
-version: 0.1
-local: forest/CVED_Specificationv0.1.binary
-description: Connected Vehicle Emergency Dataset.
+  type: direct
+  domain: Emergency.Vehicle.COVESA.CVED.Data
+  version: 0.3.1
+  local: forest/CVED_Specificationv0.3.1.binary
+  description: Connected Vehicle Emergency Dataset.
 
 HIM.Server:
-type: direct
-domain: Server.Capabilities.Data
-version: 0.1
-local: forest/server.binary
-description: The server capabilities tree.
+  type: direct
+  domain: Server.Capabilities.Data
+  version: 0.1
+  local: forest/server.binary
+  description: The server capabilities tree.
