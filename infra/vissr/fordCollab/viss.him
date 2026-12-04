@@ -15,7 +15,7 @@ HIM.Occupant1:
   type: direct
   domain: Vehicle.Occupant.Data
   version: 0.2.0
-  local: forest/OccupantSpecificationv0.2.0.binary
+  local: forest/OccupantSpecification.v0.2.0.binary
   #public: https://himrepo.oem.com?instance=Vehicle.Car.TypeDefinition.X.Y.Z
   description: Occupant tree representing the driver.
 
@@ -23,7 +23,7 @@ HIM.Occupant2:
   type: direct
   domain: Vehicle.Occupant.Data
   version: 0.2.0
-  local: forest/OccupantSpecificationv0.2.0.binary
+  local: forest/OccupantSpecification.v0.2.0.binary
 #  public: https://himrepo.oem.com?instance=Vehicle.Car.TypeDefinition.X.Y.Z
   description: Occupant tree representing the driver.
 
@@ -31,7 +31,7 @@ HIM.Occupant3:
   type: direct
   domain: Vehicle.Occupant.Data
   version: 0.2.0
-  local: forest/OccupantSpecificationv0.2.0.binary
+  local: forest/OccupantSpecification.v0.2.0.binary
 #  public: https://himrepo.oem.com?instance=Vehicle.Car.TypeDefinition.X.Y.Z
   description: Occupant tree representing the driver.
 
@@ -39,7 +39,7 @@ HIM.Occupant4:
   type: direct
   domain: Vehicle.Occupant.Data
   version: 0.2.0
-  local: forest/OccupantSpecificationv0.2.0.binary
+  local: forest/OccupantSpecification.v0.2.0.binary
 #  public: https://himrepo.oem.com?instance=Vehicle.Car.TypeDefinition.X.Y.Z
   description: Occupant tree representing the driver.
 
@@ -47,18 +47,9 @@ HIM.Occupant5:
   type: direct
   domain: Vehicle.Occupant.Data
   version: 0.2.0
-  local: forest/OccupantSpecificationv0.2.0.binary
+  local: forest/OccupantSpecification.v0.2.0.binary
 #  public: https://himrepo.oem.com?instance=Vehicle.Car.TypeDefinition.X.Y.Z
   description: Occupant tree representing the driver.
-
-HIM.CVED:
-  type: direct
-  domain: Vehicle.CVED.Data
-  version: 0.2.1
-  typestree: EmergencyData.COVESA.CVED.TypeDef+0.2.1
-  local: forest/CVED_Specificationv0.2.1.binary
-#  public: https://himrepo.oem.com?instance=Vehicle.Car.TypeDefinition.X.Y.Z
-  description: Connected Vehicle Emergency Dataset.
 
 HIM.Server:
   type: direct
@@ -75,11 +66,3 @@ HIM.Types1:
   local: forest/VSS-Types.binary
   public: https://himrepo.oem.com?instance=Vehicle.COVESA.TypeDef.1.0.0
   description:  VSS type definition tree.
-
-HIM.Types2:
-  type: direct
-  domain: EmergencyData.COVESA.CVED.TypeDef
-  version: 0.2.1
-  local: forest/CVED-Types.binary
-  public: https://himrepo.oem.com?instance=EmergencyData.COVESA.CVED.TypeDef.0.2.1
-  description:  CVED type definition tree.

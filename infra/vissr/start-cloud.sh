@@ -6,6 +6,7 @@ set -euo pipefail
 
 cd /app/server/vissv2server
 cp /app/cloud/viss.him viss.him
+cp /app/cloud/forest/*.binary forest/   # the CVED tree, only the cloud server manages it
 ./vissv2server -s memcache &
 SERVER_PID=$!
 

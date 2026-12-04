@@ -11,7 +11,7 @@ MongoDB and shown to a simulated emergency center (RTIC 911) within seconds.
 
 | Container | What it runs |
 |---|---|
-| `vissr-vehicle` | VISSR server with the VSS 6.1 and Occupant trees, and a feeder that plays a trip ending in a crash |
+| `vissr-vehicle` | VISSR server with the VSS 6.1 and Occupant trees, a feeder that plays a trip ending in a crash, and the Occupant Manager (HTTP port 8090) that receives occupant data from the License Id Reader tablet app, see `infra/vissr/fordCollab/occupantMgr/API.md` |
 | `crash-agent` | Crash Monitor Agent (Ford): watches the airbag, maps VSS to CVED, sends a critical and a context message, then exits |
 | `vissr-cloud` | VISSR server with only the CVED tree; its feeder stores each crash in MongoDB (`--mongosink`) and POSTs it to RTIC 911 (`--restsink`) |
 | `rtic911` | RTIC 911 simulator: alert API and dashboard on http://localhost:5050 |
@@ -66,9 +66,9 @@ used by `vissr-vehicle`, `crash-agent` and `vissr-cloud` with different start sc
 infra/vissr/
 ├── Dockerfile
 ├── patches/           VISSR changes not upstream yet
-├── fordCollab/        CMA, VSS 6.1 / Occupant / CVED trees, vehicle HIM, Ford trip
+├── fordCollab/        CMA, Occupant Manager, VSS 6.1 / Occupant trees, vehicle HIM, Ford trip
 ├── vehicle/trips/     crash scenarios
-├── cloud/             cloud HIM (CVED only) and feeder config
+├── cloud/             cloud HIM, the CVED v0.3.1 tree (forest/) and feeder config
 └── start-vehicle.sh, start-cma.sh, start-cloud.sh
 rtic911/               RTIC 911 simulator (Next.js)
 ```

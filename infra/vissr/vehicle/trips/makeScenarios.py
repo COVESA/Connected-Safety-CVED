@@ -2,9 +2,11 @@
 #
 # Generates the crash scenario trips for the CVED crash demo (crashDemo.sh crash <scenario>).
 # Every trip drives 9 steps from start to crash location, the airbag is released in the last step.
-# The time series signals hold the last three values before the crash as a JSON array; they are set
-# one step before the airbag is released, because the Crash Monitor Agent sends the values it read
-# just before the airbag release.
+# The Crash Monitor Agent builds the time series (the last three values of speed, acceleration and roll rate)
+# from the values it reads, so the trip only holds one value per step.
+# The occupant data (Occupant1..5, Vehicle.Occupant.Count) is not part of the trip, it is written to the vehicle
+# server by the Occupant Manager, from the License Id Reader app. The name, seat and occupants of each scenario
+# below are what that app shall send to reproduce the scenario.
 # All persons, vehicles and plates are fictitious.
 
 import json
@@ -65,36 +67,26 @@ def constant(path, value):
     return series(path, [value] * STEPS)
 
 
-def time_series(path, values):
-    values = [str(v) for v in values]
-    last_three = json.dumps(values[-3:]).replace('","', '", "')
-    values[-2] = last_three
-    values[-1] = last_three
-    return {"path": path, "dp": [{"ts": ts, "value": v} for ts, v in zip(TS, values)]}
-
-
 def trip(s):
     (lat0, lon0), (lat1, lon1) = s["start"], s["crash"]
     lat = [round(lat0 + (lat1 - lat0) * i / (STEPS - 1), 6) for i in range(STEPS)]
     lon = [round(lon0 + (lon1 - lon0) * i / (STEPS - 1), 6) for i in range(STEPS)]
-    row, index, row_total, row_layout = s["seat"]
+    row_total, row_layout = s["seat"][2:]
     claim = f"This is an emergency event message sent from the vehicle with VIN={s['vin']} and license plate number={s['plate']}"
     return [
-        series("Vehicle.Safety.Airbag.IsReleased", ["false"] * (STEPS - 1) + ["true"]),
         series("Vehicle.CurrentLocation.Latitude", lat),
         series("Vehicle.CurrentLocation.Longitude", lon),
-        time_series("Vehicle.Speed", s["speed"]),
-        time_series("Vehicle.Acceleration.Longitudinal", s["acceleration"]),
-        time_series("Vehicle.AngularVelocity.Roll", s["roll"]),
+        series("Vehicle.Speed", s["speed"]),
+        series("Vehicle.Acceleration.Longitudinal", s["acceleration"]),
+        series("Vehicle.AngularVelocity.Roll", s["roll"]),
         constant("Vehicle.VehicleIdentification.LicensePlate", s["plate"]),
         constant("Vehicle.VehicleIdentification.Claim", claim),
-        constant("Vehicle.Occupant.Count", s["occupants"]),
         constant("Vehicle.Cabin.Seat.Row1.DriverSide.Weight", s["weight"]),
-        constant("Occupant1.Identification.Name", s["name"]),
-        constant("Occupant1.Position.SeatPosition.Row", row),
-        constant("Occupant1.Position.SeatPosition.Index", index),
         constant("Occupant1.Position.SeatLayout.RowTotal", row_total),
         constant("Occupant1.Position.SeatLayout.RowLayout", row_layout),
+        # last, the feeder writes the data points in this order, so that the Crash Monitor Agent finds the data of the
+        # last step when it reacts to the airbag release
+        series("Vehicle.Safety.Airbag.IsReleased", ["false"] * (STEPS - 1) + ["true"]),
     ]
 
 
