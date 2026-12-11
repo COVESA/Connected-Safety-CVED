@@ -33,6 +33,8 @@ Open http://localhost:5050: the first trip ends in a crash, and its alert arrive
 ```
 make crash                    # all scenarios, one after the other (about 2 minutes)
 make crash SCENARIO=rollover  # one scenario: ammDemoTrip, copenhagen, dearborn, helsingor, rollover
+make occupants SCENARIO=rollover  # simulate the License Id Reader tablet to register occupants
+make crash SCENARIO=rollover SIMULATE_OCCUPANTS=1  # replay a crash and simulate occupant registration
 make reset                    # delete the alerts and crash documents
 make status                   # the Crash Monitor Agent shows "Exited (0)": it reports one crash and exits
 make logs
