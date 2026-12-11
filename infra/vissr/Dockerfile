@@ -16,6 +16,7 @@ RUN for p in /patches/*.patch; do echo "applying $p" && git apply "$p" || exit 1
 
 COPY fordCollab/cma client/client-1.0/cma
 COPY fordCollab/occupantMgr client/client-1.0/occupantMgr
+COPY vehicle/tripplayer client/client-1.0/tripplayer
 COPY fordCollab/forest/*.binary server/vissv2server/forest/
 COPY fordCollab/viss.him server/vissv2server/viss.him
 COPY fordCollab/VssVehicle.cvt fordCollab/VssVehicleScaling.json fordCollab/ammDemoTrip.json feeder/feeder-template/feederv4/
@@ -23,7 +24,8 @@ COPY fordCollab/VssVehicle.cvt fordCollab/VssVehicleScaling.json fordCollab/ammD
 RUN go build -o server/vissv2server/vissv2server ./server/vissv2server && \
 	go build -o feeder/feeder-template/feederv4/feederv4 ./feeder/feeder-template/feederv4 && \
 	go build -o client/client-1.0/cma/cma ./client/client-1.0/cma && \
-	go build -o client/client-1.0/occupantMgr/occupantMgr ./client/client-1.0/occupantMgr
+	go build -o client/client-1.0/occupantMgr/occupantMgr ./client/client-1.0/occupantMgr && \
+	go build -o client/client-1.0/tripplayer/tripplayer ./client/client-1.0/tripplayer
 
 #----------------------Runtime-----------------------
 FROM debian:bookworm-slim
@@ -36,6 +38,7 @@ COPY --from=builder /build/server /app/server
 COPY --from=builder /build/feeder /app/feeder
 COPY --from=builder /build/client/client-1.0/cma /app/client/client-1.0/cma
 COPY --from=builder /build/client/client-1.0/occupantMgr/occupantMgr /app/client/client-1.0/occupantMgr/occupantMgr
+COPY --from=builder /build/client/client-1.0/tripplayer/tripplayer /app/tripplayer
 
 COPY vehicle/trips /app/feeder/feeder-template/feederv4/trips
 COPY cloud /app/cloud

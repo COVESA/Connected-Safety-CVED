@@ -9,7 +9,7 @@ import CrashMap from "@/components/crashMap/CrashMap";
 import SeatMap from "@/components/seatMap/SeatMap";
 import StatusPill from "@/components/statusPill/StatusPill";
 import Sparkline from "@/components/timeSeries/Sparkline";
-import { CVED_PATHS, INCIDENT_FIELDS, NOT_AVAILABLE_LABEL, OCCUPANT_FIELDS, TIME_SERIES } from "@/lib/const/cved.js";
+import { extractOccupants, INCIDENT_FIELDS, NOT_AVAILABLE_LABEL, TIME_SERIES } from "@/lib/const/cved.js";
 
 function formatValue(value, { unit, decimals }) {
   if (value === null || value === undefined) return NOT_AVAILABLE_LABEL;
@@ -38,7 +38,9 @@ export default function AlertDetail({ alert, onAcknowledge }) {
   const isNew = alert.status === "new";
   const signals = alert.signals;
   // the contextual data arrives in the second message of the Crash Monitor Agent
-  const hasContext = CVED_PATHS.occupantWeight in signals;
+  const occupants = extractOccupants(signals);
+  const hasTimeSeries = TIME_SERIES.some((series) => series.path in signals);
+  const hasContext = (alert.messageCount ?? 1) > 1 || hasTimeSeries || occupants.length > 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -69,24 +71,47 @@ export default function AlertDetail({ alert, onAcknowledge }) {
           <H3>Incident</H3>
           <FieldList fields={INCIDENT_FIELDS} signals={signals} />
         </Card>
-        <ClaimCheck claim={signals[CVED_PATHS.claim]} plateNumber={signals[CVED_PATHS.plateNumber]} />
+        <ClaimCheck occupants={occupants} />
       </div>
 
       {!hasContext && <Description>Waiting for the contextual crash data…</Description>}
       {hasContext && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Card background="secondary" density="compact">
-            <H3>Occupant</H3>
-            <FieldList fields={OCCUPANT_FIELDS} signals={signals} />
-            <div className="mt-3">
-              <SeatMap
-                row={signals[CVED_PATHS.seatRow]}
-                index={signals[CVED_PATHS.seatIndex]}
-                rowTotal={signals[CVED_PATHS.rowTotal]}
-                rowLayout={signals[CVED_PATHS.rowLayout]}
-                occupantLabel={signals[CVED_PATHS.occupantName] || "Occupant 1"}
-              />
-            </div>
+            <H3>{occupants.length === 1 ? "Occupant" : "Occupants"}</H3>
+            {occupants.length === 0 ? (
+              <Description className="mt-2">No occupants registered</Description>
+            ) : (
+              <>
+                <ul className="mt-2 flex flex-col gap-3">
+                  {occupants.map((occupant) => (
+                    <li key={occupant.index}>
+                      <dl className="flex flex-col gap-1">
+                        <div className="flex justify-between gap-2">
+                          <dt>
+                            <Description>{occupants.length > 1 ? `Occupant ${occupant.index}` : "Name"}</Description>
+                          </dt>
+                          <dd>
+                            <Body>{occupant.name || NOT_AVAILABLE_LABEL}</Body>
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt>
+                            <Description>License ID</Description>
+                          </dt>
+                          <dd>
+                            <Body>{occupant.licenseId || NOT_AVAILABLE_LABEL}</Body>
+                          </dd>
+                        </div>
+                      </dl>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-3">
+                  <SeatMap occupants={occupants} />
+                </div>
+              </>
+            )}
           </Card>
           <Card background="secondary" density="compact">
             <H3>Before the crash</H3>
