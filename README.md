@@ -28,14 +28,14 @@ cp .env.example .env
 make start                    # local MongoDB; or: make start DB=atlas (set MONGODB_URI in .env)
 ```
 
-Open http://localhost:5050: the first trip ends in a crash, and its alert arrives within a few seconds.
+Open http://localhost:5050. The vehicle starts ready for occupant registration (via the mValid / License Id Reader tablet on port 8090, or `make occupants`), and stays running across crash replays so registered occupants and their JWTs are preserved.
 
 ```
-make crash                    # all scenarios, one after the other (about 2 minutes)
-make crash SCENARIO=rollover  # one scenario: ammDemoTrip, copenhagen, dearborn, helsingor, rollover
-make occupants SCENARIO=rollover  # simulate the License Id Reader tablet to register occupants
-make crash SCENARIO=rollover SIMULATE_OCCUPANTS=true  # replay a crash and simulate occupant registration
-make reset                    # delete the alerts and crash documents
+make occupants SCENARIO=rollover  # optional: simulate the License Id Reader tablet to register occupants
+make crash SCENARIO=rollover      # replay one scenario (preserves registered occupants): ammDemoTrip, copenhagen, dearborn, helsingor, rollover
+make crash                        # all scenarios, one after the other
+make crash SCENARIO=rollover SIMULATE_OCCUPANTS=true  # simulate occupant registration and replay in one step
+make reset                        # delete the alerts and crash documents
 make status                   # the Crash Monitor Agent shows "Exited (0)": it reports one crash and exits
 make logs
 make stop                     # make clean also removes the images and the local database
