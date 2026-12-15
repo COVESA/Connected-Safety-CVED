@@ -1,0 +1,217 @@
+diff --git a/server/vissv2server/serviceMgr/serviceMgr.go b/server/vissv2server/serviceMgr/serviceMgr.go
+index 25bf31f..cc89e61 100644
+--- a/server/vissv2server/serviceMgr/serviceMgr.go
++++ b/server/vissv2server/serviceMgr/serviceMgr.go
+@@ -145,21 +145,21 @@ var IoTDBConfig = IoTDBConfiguration{
+ 
+ var dummyValue int // dummy value returned when DB configured to none. Counts from 0 to 999, wrap around, updated every 47 msec
+ 
+-func initDataServer(serviceMgrChan chan map[string]interface{}, clientChannel chan map[string]interface{}, backendChannel chan map[string]interface{}) {
++func initDataServer(serviceMgrReqChan chan map[string]interface{}, serviceMgrRespChan chan map[string]interface{}, clientChannel chan map[string]interface{}, backendChannel chan map[string]interface{}) {
+ 	for {
+ 		select {
+-		case request := <-serviceMgrChan:
++		case request := <-serviceMgrReqChan:
+ //			utils.Info.Printf("Service mgr request: %s", request)
+ 
+ 			clientChannel <- request                                              // forward to mgr hub,
+ 			if request["action"] != "internal-killsubscriptions" { // no response on kill sub
+ 				response := <-clientChannel //  and wait for response
+ //				utils.Info.Printf("Service mgr response: %s", response)
+-				serviceMgrChan <- response
++				serviceMgrRespChan <- response
+ 			}
+ 		case notification := <-backendChannel: // notification
+ //			utils.Info.Printf("Service mgr notification: %s", notification)
+-			serviceMgrChan <- notification
++			serviceMgrRespChan <- notification
+ 		}
+ 	}
+ }
+@@ -1995,7 +1995,7 @@ func handleFeederRegistration(feederReq FeederRegElem, feederRegChan chan Feeder
+ 	feederRegChan <- createFeederNameList()
+ }
+ 
+-func ServiceMgrInit(mgrId int, serviceMgrChan chan map[string]interface{}, stateStorageType string, histSupport bool, dbFile string) {
++func ServiceMgrInit(mgrId int, serviceMgrReqChan chan map[string]interface{}, serviceMgrRespChan chan map[string]interface{}, stateStorageType string, histSupport bool, dbFile string) {
+ 	stateDbType = stateStorageType
+ 	historySupport = histSupport
+ 
+@@ -2112,7 +2112,7 @@ func ServiceMgrInit(mgrId int, serviceMgrChan chan map[string]interface{}, state
+ 	}
+ 
+ 	dataChan := make(chan map[string]interface{})
+-	backendChan := make(chan map[string]interface{})
++	backendChan := make(chan map[string]interface{}, 32)
+ 	subscriptionChan := make(chan int)
+ 	historyAccessChannel = make(chan string)
+ 	initClResources()
+@@ -2125,7 +2125,7 @@ func ServiceMgrInit(mgrId int, serviceMgrChan chan map[string]interface{}, state
+ 	if historySupport {
+ 		go historyServer(historyAccessChannel, vss_data)
+ 	}*/
+-	go initDataServer(serviceMgrChan, dataChan, backendChan)
++	go initDataServer(serviceMgrReqChan, serviceMgrRespChan, dataChan, backendChan)
+ 	feederRegChan := make(chan FeederRegElem)
+ 	go initFeederRegServer(feederRegChan)
+ 	// toFeeder was moved up to before the storage init switch so the
+diff --git a/server/vissv2server/vissv2server.go b/server/vissv2server/vissv2server.go
+index 12ad4af..911979a 100644
+--- a/server/vissv2server/vissv2server.go
++++ b/server/vissv2server/vissv2server.go
+@@ -77,7 +77,14 @@ var transportRespChannel []chan string
+ var transportDataChan []chan map[string]interface{}
+ var backendChan []chan map[string]interface{}
+ 
+-var serviceMgrChannel []chan map[string]interface{}
++// serviceMgrReqChannel and serviceMgrRespChannel link the server core to the service manager.
++// Requests go from the core to the service manager on serviceMgrReqChannel, responses and
++// subscription notifications go back on serviceMgrRespChannel. Using separate channels prevents
++// serviceDataSession from reading its own buffered request back out as a response (for example,
++// an internal-killsubscriptions message that wsMgr would then block forever trying to deliver to
++// an already-exited client goroutine).
++var serviceMgrReqChannel []chan map[string]interface{}
++var serviceMgrRespChannel []chan map[string]interface{}
+ 
+ var atsChannel []chan string
+ 
+@@ -106,11 +113,11 @@ func extractMgrId(routerId string) int {
+ 	return mgrId
+ }
+ 
+-func serviceDataSession(serviceMgrChannel chan map[string]interface{}, serviceDataChannel chan map[string]interface{}, backendChannel []chan map[string]interface{}) {
++func serviceDataSession(serviceMgrReqChan chan map[string]interface{}, serviceMgrRespChan chan map[string]interface{}, serviceDataChannel chan map[string]interface{}, backendChannel []chan map[string]interface{}) {
+ 	for {
+ 		select {
+ 
+-		case response := <-serviceMgrChannel:
++		case response := <-serviceMgrRespChan:
+ 			routerId, ok := response["RouterId"].(string)
+ 			if !ok {
+ 				utils.Error.Printf("serviceDataSession: missing/invalid RouterId in response; dropping")
+@@ -123,7 +130,7 @@ func serviceDataSession(serviceMgrChannel chan map[string]interface{}, serviceDa
+ 			}
+ 			backendChannel[mgrIndex] <- response
+ 		case request := <-serviceDataChannel:
+-			serviceMgrChannel <- request
++			serviceMgrReqChan <- request
+ 		}
+ 	}
+ }
+@@ -1435,8 +1442,10 @@ func initChannels() {
+ 	// ftChannelMu.
+ 	const pipelineBuf = 32
+ 	ftChannel = make(chan utils.FileTransferCache)
+-	serviceMgrChannel = make([]chan map[string]interface{}, 1)
+-	serviceMgrChannel[0] = make(chan map[string]interface{}, pipelineBuf)
++	serviceMgrReqChannel = make([]chan map[string]interface{}, 1)
++	serviceMgrReqChannel[0] = make(chan map[string]interface{}, pipelineBuf)
++	serviceMgrRespChannel = make([]chan map[string]interface{}, 1)
++	serviceMgrRespChannel[0] = make(chan map[string]interface{}, pipelineBuf)
+ 	serviceDataChan = make([]chan map[string]interface{}, 1)
+ 	serviceDataChan[0] = make(chan map[string]interface{}, pipelineBuf)
+ 	transportReqChannel = make([]chan string, NUMOFTRANSPORTMGRS)
+@@ -1548,8 +1557,8 @@ func main() {
+ 			go udsMgr.UdsMgrInit(4, transportReqChannel[4], transportRespChannel[4])
+ 			go transportDataSession(transportReqChannel[4], transportRespChannel[4], transportDataChan[4], backendChan[4])
+ 		case "serviceMgr":
+-			go serviceMgr.ServiceMgrInit(0, serviceMgrChannel[0], *stateDB, *historySupport, *dbFile)
+-			go serviceDataSession(serviceMgrChannel[0], serviceDataChan[0], backendChan)
++			go serviceMgr.ServiceMgrInit(0, serviceMgrReqChannel[0], serviceMgrRespChannel[0], *stateDB, *historySupport, *dbFile)
++			go serviceDataSession(serviceMgrReqChannel[0], serviceMgrRespChannel[0], serviceDataChan[0], backendChan)
+ 		case "atServer":
+ 			go atServer.AtServerInit(atsChannel[0], atsChannel[1], *consentSupport)
+ 		}
+diff --git a/server/vissv2server/vissv2server_test.go b/server/vissv2server/vissv2server_test.go
+index 3ce3ccc..f782f36 100644
+--- a/server/vissv2server/vissv2server_test.go
++++ b/server/vissv2server/vissv2server_test.go
+@@ -340,8 +340,14 @@ func TestGetInternalFileName_UnknownPathRejected(t *testing.T) {
+ 
+ func TestInitChannels_BuffersPipeline(t *testing.T) {
+ 	initChannels()
+-	if cap(serviceMgrChannel[0]) == 0 {
+-		t.Errorf("serviceMgrChannel[0] should be buffered")
++	if cap(serviceMgrReqChannel[0]) == 0 {
++		t.Errorf("serviceMgrReqChannel[0] should be buffered")
++	}
++	if cap(serviceMgrRespChannel[0]) == 0 {
++		t.Errorf("serviceMgrRespChannel[0] should be buffered")
++	}
++	if serviceMgrReqChannel[0] == serviceMgrRespChannel[0] {
++		t.Errorf("serviceMgr requests and responses share a channel")
+ 	}
+ 	if cap(serviceDataChan[0]) == 0 {
+ 		t.Errorf("serviceDataChan[0] should be buffered")
+@@ -383,7 +389,8 @@ func TestServiceDataSession_BadRouterIdIsSafe(t *testing.T) {
+ 			t.Fatalf("panicked: %v", r)
+ 		}
+ 	}()
+-	smChan := make(chan map[string]interface{}, 2)
++	smReqChan := make(chan map[string]interface{}, 2)
++	smRespChan := make(chan map[string]interface{}, 2)
+ 	sdChan := make(chan map[string]interface{}, 2)
+ 	beChans := make([]chan map[string]interface{}, NUMOFTRANSPORTMGRS)
+ 	for i := range beChans {
+@@ -392,17 +399,17 @@ func TestServiceDataSession_BadRouterIdIsSafe(t *testing.T) {
+ 
+ 	done := make(chan struct{})
+ 	go func() {
+-		serviceDataSession(smChan, sdChan, beChans)
++		serviceDataSession(smReqChan, smRespChan, sdChan, beChans)
+ 		close(done)
+ 	}()
+ 
+ 	// Send a bad response - missing RouterId, non-string RouterId, malformed.
+-	smChan <- map[string]interface{}{"action": "get"}                    // no RouterId
+-	smChan <- map[string]interface{}{"RouterId": 42}                     // non-string
+-	smChan <- map[string]interface{}{"RouterId": "bad-format-no-delim"}  // bad mgr id
+-	smChan <- map[string]interface{}{"RouterId": "99?1"}                 // out-of-range
++	smRespChan <- map[string]interface{}{"action": "get"}                    // no RouterId
++	smRespChan <- map[string]interface{}{"RouterId": 42}                     // non-string
++	smRespChan <- map[string]interface{}{"RouterId": "bad-format-no-delim"}  // bad mgr id
++	smRespChan <- map[string]interface{}{"RouterId": "99?1"}                 // out-of-range
+ 	// Then a good one
+-	smChan <- map[string]interface{}{"RouterId": "0?1", "action": "get"}
++	smRespChan <- map[string]interface{}{"RouterId": "0?1", "action": "get"}
+ 
+ 	select {
+ 	case got := <-beChans[0]:
+@@ -414,6 +421,37 @@ func TestServiceDataSession_BadRouterIdIsSafe(t *testing.T) {
+ 	}
+ }
+ 
++func TestServiceDataSession_RequestDoesNotBounceBackAsResponse(t *testing.T) {
++	smReqChan := make(chan map[string]interface{}, 4)
++	smRespChan := make(chan map[string]interface{}, 4)
++	sdChan := make(chan map[string]interface{}, 4)
++	beChans := make([]chan map[string]interface{}, NUMOFTRANSPORTMGRS)
++	for i := range beChans {
++		beChans[i] = make(chan map[string]interface{}, 4)
++	}
++
++	go serviceDataSession(smReqChan, smRespChan, sdChan, beChans)
++
++	// Send internal-killsubscriptions with no reader yet on smReqChan; it must stay
++	// on smReqChan and never be echoed back to backendChannel[1] as a response.
++	sdChan <- map[string]interface{}{"RouterId": "1?0", "action": "internal-killsubscriptions"}
++
++	select {
++	case got := <-beChans[1]:
++		t.Fatalf("request bounced back as response: %+v", got)
++	case <-time.After(100 * time.Millisecond):
++	}
++
++	select {
++	case got := <-smReqChan:
++		if got["action"] != "internal-killsubscriptions" {
++			t.Errorf("unexpected request on smReqChan: %+v", got)
++		}
++	case <-time.After(500 * time.Millisecond):
++		t.Fatalf("request did not arrive on smReqChan")
++	}
++}
++
+ // --------------------------------------------------------------------------
+ // transportDataSession — non-blocking dispatch
+ // --------------------------------------------------------------------------
